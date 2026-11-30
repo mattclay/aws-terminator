@@ -128,6 +128,7 @@ Statement:
       - sagemaker:StopNotebookInstance
       - sagemaker:StopTrainingJob
     Resource:
+      - 'arn:aws:bedrock-agentcore:{{ aws_region }}:{{ aws_account_id }}:memory/*'
       - 'arn:aws:bedrock-agentcore:{{ aws_region }}:{{ aws_account_id }}:runtime/*'
       # WorkloadIdentity resources created during AgentCore runtime lifecycle.
       - 'arn:aws:bedrock-agentcore:{{ aws_region }}:{{ aws_account_id }}:workload-identity-directory/*'
