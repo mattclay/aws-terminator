@@ -50,6 +50,32 @@ class BedrockAgentCoreRuntime(Terminator):
         self.client.delete_agent_runtime(agentRuntimeId=self.id)
 
 
+class BedrockAgentCoreMemory(Terminator):
+    @staticmethod
+    def create(credentials):
+        def _paginate_list_memories(client):
+            agentcore_memories = client.get_paginator('list_memories').paginate().build_full_result()['memories']
+
+            return [] if not agentcore_memories else agentcore_memories
+
+        return Terminator._create(credentials, BedrockAgentCoreMemory, 'bedrock-agentcore-control', _paginate_list_memories)
+
+    @property
+    def created_time(self):
+        return self.instance.get("createdAt")
+
+    @property
+    def id(self):
+        return self.instance.get('id')
+
+    @property
+    def ignore(self) -> bool:
+        return self.instance.get("status") in ("CREATING", "UPDATING", "DELETING")
+
+    def terminate(self):
+        self.client.delete_memory(memoryId=self.id)
+
+
 class NovaActWorkflowDefinition(Terminator):
     @staticmethod
     def create(credentials):
