@@ -6,6 +6,7 @@ Statement:
       - bedrock-agentcore:ListAgentRuntimeEndpoints
       # Read calls used by the AgentCore runtime and endpoint info modules.
       - bedrock-agentcore:ListAgentRuntimes
+      - bedrock-agentcore:ListMemories
       # Read calls used by the foundation-model info module.
       - bedrock:GetFoundationModel
       - bedrock:ListFoundationModels
@@ -57,16 +58,21 @@ Statement:
       # Keep runtime configuration actions explicit: *AgentRuntime would also match the
       # unused, billable InvokeAgentRuntime action.
       - bedrock-agentcore:CreateAgentRuntime
+      - bedrock-agentcore:CreateMemory
       # CreateAgentRuntime implicitly creates workload identities; cleanup requires delete.
       - bedrock-agentcore:CreateWorkloadIdentity
       - bedrock-agentcore:DeleteAgentRuntime
+      - bedrock-agentcore:DeleteMemory
       - bedrock-agentcore:DeleteWorkloadIdentity
       # GetAgentRuntime returns environment-variable values, so keep it resource-scoped.
       - bedrock-agentcore:GetAgentRuntime
+      - bedrock-agentcore:GetMemory
       - bedrock-agentcore:ListTagsForResource
       # Optional runtime capacity-provider association.
       - bedrock-agentcore:PassCapacityProvider
       - bedrock-agentcore:UpdateAgentRuntime
+      - bedrock-agentcore:UpdateMemory
+      - bedrock-agentcore:UpdateMemoryRecordExpirySpecification
       # Workflow-definition create/get/delete operations; ListWorkflowDefinitions is
       # allowed separately because it ends in "Definitions".
       - nova-act:*WorkflowDefinition
@@ -111,6 +117,7 @@ Statement:
       - sagemaker:StopNotebookInstance
       - sagemaker:StopTrainingJob
     Resource:
+      - 'arn:aws:bedrock-agentcore:{{ aws_region }}:{{ aws_account_id }}:memory/*'
       - 'arn:aws:bedrock-agentcore:{{ aws_region }}:{{ aws_account_id }}:runtime/*'
       # WorkloadIdentity resources created during AgentCore runtime lifecycle.
       - 'arn:aws:bedrock-agentcore:{{ aws_region }}:{{ aws_account_id }}:workload-identity-directory/*'
