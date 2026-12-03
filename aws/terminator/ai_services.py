@@ -432,6 +432,40 @@ class SageMakerPipeline(Terminator):
                 raise
 
 
+class SageMakerProject(Terminator):
+    @staticmethod
+    def create(credentials):
+        def _paginate_list_projects(client):
+            projects = client.get_paginator('list_projects').paginate().build_full_result()['ProjectSummaryList']
+
+            return [] if not projects else projects
+
+        return Terminator._create(credentials, SageMakerProject, 'sagemaker', _paginate_list_projects)
+
+    @property
+    def created_time(self):
+        return self.instance.get('CreationTime')
+
+    @property
+    def id(self):
+        return self.instance['ProjectArn']
+
+    @property
+    def name(self):
+        return self.instance['ProjectName']
+
+    @property
+    def ignore(self) -> bool:
+        return self.instance.get('ProjectStatus') in ('Pending', 'CreateInProgress', 'UpdateInProgress', 'DeleteInProgress')
+
+    def terminate(self):
+        try:
+            self.client.delete_project(ProjectName=self.name)
+        except botocore.exceptions.ClientError as ex:
+            if ex.response['Error']['Code'] not in ('ResourceNotFound', 'ResourceNotFoundException'):
+                raise
+
+
 class SageMakerTrainingJob(Terminator):
     @staticmethod
     def create(credentials):
