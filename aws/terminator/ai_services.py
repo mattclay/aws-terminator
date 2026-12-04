@@ -462,8 +462,13 @@ class SageMakerProject(Terminator):
         try:
             self.client.delete_project(ProjectName=self.name)
         except botocore.exceptions.ClientError as ex:
-            if ex.response['Error']['Code'] not in ('ResourceNotFound', 'ResourceNotFoundException'):
-                raise
+            error = ex.response['Error']
+            code = error['Code']
+            if code in ('ResourceNotFound', 'ResourceNotFoundException'):
+                return
+            if code == 'ValidationException' and 'does not exist' in error.get('Message', ''):
+                return
+            raise
 
 
 class SageMakerTrainingJob(Terminator):
