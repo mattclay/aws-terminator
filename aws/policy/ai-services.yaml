@@ -10,7 +10,8 @@ Statement:
       - bedrock:GetFoundationModel
       - bedrock:ListFoundationModels
       # The Nova Act info module lists workflow definition summaries and models.
-      - nova-act:List*
+      - nova-act:ListModels
+      - nova-act:ListWorkflowDefinitions
       # Read-only descriptions are unrestricted for the integration-test account.
       - sagemaker:Describe*
       - sagemaker:List*
@@ -20,6 +21,8 @@ Statement:
     Effect: Allow
     Action:
       - bedrock:InvokeModel
+      # Creating a workflow run starts execution and can incur charges.
+      - nova-act:CreateWorkflowRun
       # These operations can provision or use billable endpoint hosting.
       - sagemaker:CreateEndpoint
       # Creating or reconfiguring a feature group can incur storage/throughput charges.
@@ -39,6 +42,7 @@ Statement:
       - sagemaker:UpdateTrainingJob
     Resource:
       - 'arn:aws:bedrock:{{ aws_region }}::foundation-model/*'
+      - 'arn:aws:nova-act:{{ aws_region }}:{{ aws_account_id }}:workflow-definition/*'
       # CreateEndpoint and UpdateEndpoint require authorization on the endpoint config too.
       - 'arn:aws:sagemaker:{{ aws_region }}:{{ aws_account_id }}:endpoint-config/*'
       - 'arn:aws:sagemaker:{{ aws_region }}:{{ aws_account_id }}:endpoint/*'
@@ -66,10 +70,12 @@ Statement:
       # Optional runtime capacity-provider association.
       - bedrock-agentcore:PassCapacityProvider
       - bedrock-agentcore:UpdateAgentRuntime
-      # Workflow-definition create/get/delete operations; List* is granted above.
+      # Workflow-definition create/get/delete operations.
       - nova-act:*WorkflowDefinition
-      # Matches Create/Delete/Get/UpdateWorkflowRun; Create can incur charges.
-      - nova-act:*WorkflowRun
+      - nova-act:DeleteWorkflowRun
+      - nova-act:GetWorkflowRun
+      - nova-act:ListWorkflowRuns
+      - nova-act:UpdateWorkflowRun
       # Matches Create/Delete/Describe/UpdateAppImageConfig; ListAppImageConfigs
       # does not match (ends in "Configs").
       - sagemaker:*AppImageConfig
