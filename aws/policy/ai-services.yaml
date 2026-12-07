@@ -21,6 +21,8 @@ Statement:
     Effect: Allow
     Action:
       - bedrock:InvokeModel
+      # Creating a workflow run starts execution and can incur charges.
+      - nova-act:CreateWorkflowRun
       # These operations can provision or use billable endpoint hosting.
       - sagemaker:CreateEndpoint
       # Creating or reconfiguring a feature group can incur storage/throughput charges.
@@ -40,6 +42,7 @@ Statement:
       - sagemaker:UpdateTrainingJob
     Resource:
       - 'arn:aws:bedrock:{{ aws_region }}::foundation-model/*'
+      - 'arn:aws:nova-act:{{ aws_region }}:{{ aws_account_id }}:workflow-definition/*'
       # CreateEndpoint and UpdateEndpoint require authorization on the endpoint config too.
       - 'arn:aws:sagemaker:{{ aws_region }}:{{ aws_account_id }}:endpoint-config/*'
       - 'arn:aws:sagemaker:{{ aws_region }}:{{ aws_account_id }}:endpoint/*'
@@ -67,9 +70,12 @@ Statement:
       # Optional runtime capacity-provider association.
       - bedrock-agentcore:PassCapacityProvider
       - bedrock-agentcore:UpdateAgentRuntime
-      # Workflow-definition create/get/delete operations; ListWorkflowDefinitions is
-      # allowed separately because it ends in "Definitions".
+      # Workflow-definition create/get/delete operations.
       - nova-act:*WorkflowDefinition
+      - nova-act:DeleteWorkflowRun
+      - nova-act:GetWorkflowRun
+      - nova-act:ListWorkflowRuns
+      - nova-act:UpdateWorkflowRun
       # Matches Create/Delete/Describe/UpdateAppImageConfig; ListAppImageConfigs
       # does not match (ends in "Configs").
       - sagemaker:*AppImageConfig
@@ -115,6 +121,7 @@ Statement:
       # WorkloadIdentity resources created during AgentCore runtime lifecycle.
       - 'arn:aws:bedrock-agentcore:{{ aws_region }}:{{ aws_account_id }}:workload-identity-directory/*'
       - 'arn:aws:nova-act:{{ aws_region }}:{{ aws_account_id }}:workflow-definition/*'
+      - 'arn:aws:nova-act:{{ aws_region }}:{{ aws_account_id }}:workflow-definition/*/workflow-run/*'
       - 'arn:aws:sagemaker:{{ aws_region }}:{{ aws_account_id }}:app-image-config/*'
       - 'arn:aws:sagemaker:{{ aws_region }}:{{ aws_account_id }}:code-repository/*'
       - 'arn:aws:sagemaker:{{ aws_region }}:{{ aws_account_id }}:domain/*'

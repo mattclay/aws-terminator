@@ -79,6 +79,52 @@ class NovaActWorkflowDefinition(Terminator):
         self.client.delete_workflow_definition(workflowDefinitionName=self.name)
 
 
+class NovaActWorkflowRun(Terminator):
+    @staticmethod
+    def create(credentials):
+        def _paginate_workflow_runs(client):
+            definitions = (
+                client.get_paginator('list_workflow_definitions')
+                .paginate()
+                .build_full_result()['workflowDefinitionSummaries']
+            )
+            runs = []
+            for definition in definitions:
+                workflow_definition_name = definition['workflowDefinitionName']
+                workflow_runs = client.get_paginator('list_workflow_runs').paginate(
+                    workflowDefinitionName=workflow_definition_name
+                ).build_full_result()['workflowRunSummaries']
+                for workflow_run in workflow_runs:
+                    workflow_run['workflowDefinitionName'] = workflow_definition_name
+                    runs.append(workflow_run)
+            return runs
+
+        return Terminator._create(
+            credentials, NovaActWorkflowRun, 'nova-act', _paginate_workflow_runs)
+
+    @property
+    def created_time(self):
+        return self.instance['startedAt']
+
+    @property
+    def id(self):
+        return self.instance['workflowRunId']
+
+    @property
+    def name(self):
+        return self.instance['workflowRunArn']
+
+    @property
+    def ignore(self):
+        return self.instance['status'] == 'DELETING'
+
+    def terminate(self):
+        self.client.delete_workflow_run(
+            workflowDefinitionName=self.instance['workflowDefinitionName'],
+            workflowRunId=self.id
+        )
+
+
 class SageMakerAppImageConfig(Terminator):
     @staticmethod
     def create(credentials):
