@@ -69,6 +69,7 @@ Statement:
       - iam:*Tag*
       - iam:GetRole
       - iam:List*
+      - iam:GetServiceLinkedRoleDeletionStatus
       # Matches TagResource and UntagResource (IAM action matching is case-insensitive)
       - kms:*TagResource
       - kms:CreateAlias
@@ -125,6 +126,7 @@ Statement:
       - iam:*SAMLProvider
       - iam:CreateRole
       - iam:DeleteRole
+      - iam:DeleteServiceLinkedRole
       - iam:GetServerCertificate
       - iam:PassRole
       - iam:UpdateServerCertificate
@@ -134,6 +136,7 @@ Statement:
       - 'arn:aws:acm:{{ aws_region }}:{{ aws_account_id }}:certificate/*'
       - 'arn:aws:iam::{{ aws_account_id }}:instance-profile/ansible-test-*'
       - 'arn:aws:iam::{{ aws_account_id }}:role/ansible-test-*'
+      - 'arn:aws:iam::{{ aws_account_id }}:role/aws-service-role/autoscaling.amazonaws.com/AWSServiceRoleForAutoScaling_*'
       - 'arn:aws:iam::{{ aws_account_id }}:role/aws-service-role/ecs.amazonaws.com/AWSServiceRoleForECS'
       # dms-vpc-role is hard coded into DMS...
       - 'arn:aws:iam::{{ aws_account_id }}:role/dms-vpc-role'
