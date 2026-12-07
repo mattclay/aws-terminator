@@ -70,7 +70,7 @@ class BedrockAgentCoreMemory(Terminator):
 
     @property
     def ignore(self) -> bool:
-        return self.instance.get("status") in ("CREATING", "UPDATING", "DELETING")
+        return self.instance.get("status").upper() in ("CREATING", "UPDATING", "DELETING")
 
     def terminate(self):
         self.client.delete_memory(memoryId=self.id)
