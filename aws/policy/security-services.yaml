@@ -68,8 +68,8 @@ Statement:
       # Matches Tag* and Untag* (IAM action matching is case-insensitive)
       - iam:*Tag*
       - iam:GetRole
-      - iam:List*
       - iam:GetServiceLinkedRoleDeletionStatus
+      - iam:List*
       # Matches TagResource and UntagResource (IAM action matching is case-insensitive)
       - kms:*TagResource
       - kms:CreateAlias
