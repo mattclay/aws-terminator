@@ -146,11 +146,13 @@ Statement:
     Action:
       - iam:CreateServiceLinkedRole
     Resource:
+      - 'arn:aws:iam::{{ aws_account_id }}:role/aws-service-role/autoscaling.amazonaws.com/AWSServiceRoleForAutoScaling_*'
       - 'arn:aws:iam::{{ aws_account_id }}:role/aws-service-role/elasticache.amazonaws.com/AWSServiceRoleForElastiCache'
       - 'arn:aws:iam::{{ aws_account_id }}:role/aws-service-role/kafka.amazonaws.com/AWSServiceRoleForKafka'
     Condition:
       ForAnyValue:StringEquals:
         iam:AWSServiceName:
+          - 'autoscaling.amazonaws.com'
           - 'elasticache.amazonaws.com'
           - 'kafka.amazonaws.com'
 
