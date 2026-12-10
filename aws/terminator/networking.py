@@ -337,6 +337,12 @@ class Ec2VpcEndpointServiceConfiguration(DbTerminator):
             lambda client: client.describe_vpc_endpoint_service_configurations()['ServiceConfigurations'])
 
     @property
+    def age_limit(self):
+        # The ec2_vpc_endpoint_connection integration test can run for up to 30 minutes;
+        # use a longer limit than the 20-minute default so an in-use service is not reaped.
+        return datetime.timedelta(minutes=40)
+
+    @property
     def id(self):
         return self.instance['ServiceId']
 
