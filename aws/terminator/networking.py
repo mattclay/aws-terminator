@@ -329,6 +329,25 @@ class Ec2VpcEndpoint(Terminator):
         self.client.delete_vpc_endpoints(VpcEndpointIds=[self.id])
 
 
+class Ec2VpcEndpointServiceConfiguration(DbTerminator):
+    @staticmethod
+    def create(credentials):
+        return Terminator._create(
+            credentials, Ec2VpcEndpointServiceConfiguration, 'ec2',
+            lambda client: client.describe_vpc_endpoint_service_configurations()['ServiceConfigurations'])
+
+    @property
+    def id(self):
+        return self.instance['ServiceId']
+
+    @property
+    def name(self):
+        return self.instance['ServiceName']
+
+    def terminate(self):
+        self.client.delete_vpc_endpoint_service_configurations(ServiceIds=[self.id])
+
+
 class Ec2Vpc(DbTerminator):
     @staticmethod
     def create(credentials):
