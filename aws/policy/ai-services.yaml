@@ -24,6 +24,8 @@ Statement:
       - bedrock:InvokeModel
       # Creating a workflow run starts execution and can incur charges.
       - nova-act:CreateWorkflowRun
+      # Invoking an act step advances execution and can incur charges.
+      - nova-act:InvokeActStep
       # These operations can provision or use billable endpoint hosting.
       - sagemaker:CreateEndpoint
       # Creating or reconfiguring a feature group can incur storage/throughput charges.
@@ -44,6 +46,7 @@ Statement:
     Resource:
       - 'arn:aws:bedrock:{{ aws_region }}::foundation-model/*'
       - 'arn:aws:nova-act:{{ aws_region }}:{{ aws_account_id }}:workflow-definition/*'
+      - 'arn:aws:nova-act:{{ aws_region }}:{{ aws_account_id }}:workflow-definition/*/workflow-run/*'
       # CreateEndpoint and UpdateEndpoint require authorization on the endpoint config too.
       - 'arn:aws:sagemaker:{{ aws_region }}:{{ aws_account_id }}:endpoint-config/*'
       - 'arn:aws:sagemaker:{{ aws_region }}:{{ aws_account_id }}:endpoint/*'
