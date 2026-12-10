@@ -7,9 +7,14 @@ from . import DbTerminator, Terminator
 
 
 class IamRole(Terminator):
-    @staticmethod
-    def create(credentials):
-        return Terminator._create(credentials, IamRole, 'iam', lambda client: client.list_roles()['Roles'])
+    # A classmethod rather than the usual staticmethod so that IamServiceLinkedRole,
+    # which lists the same resources, inherits it with the correct class.
+    @classmethod
+    def create(cls, credentials):
+        return Terminator._create(
+            credentials, cls, 'iam',
+            lambda client: client.get_paginator('list_roles').paginate().build_full_result()['Roles']
+        )
 
     @property
     def id(self):
@@ -41,6 +46,21 @@ class IamRole(Terminator):
             self.client.delete_role_policy(RoleName=self.name, PolicyName=policy)
 
         self.client.delete_role(RoleName=self.name)
+
+
+class IamServiceLinkedRole(IamRole):
+    @property
+    def ignore(self):
+        # Only service-linked roles created with a custom suffix come from tests. The
+        # unsuffixed AWSServiceRoleForAutoScaling is shared account infrastructure, and
+        # shares the same path, so match on the suffix separator too.
+        return not (self.instance['Path'].startswith('/aws-service-role/autoscaling.amazonaws.com/')
+                    and '_' in self.name)
+
+    def terminate(self):
+        # Asynchronous: this returns a DeletionTaskId and the role survives until the task
+        # completes, so a later run may list it again and reissue the call.
+        self.client.delete_service_linked_role(RoleName=self.name)
 
 
 class IamInstanceProfile(Terminator):
