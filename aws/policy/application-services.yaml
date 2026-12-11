@@ -39,9 +39,11 @@ Statement:
       - logs:List*
       - mq:Describe*
       - mq:List*
+      - ses:CreateReceiptRule
       - ses:CreateReceiptRuleSet
       - ses:DeleteIdentity
       - ses:DeleteIdentityPolicy
+      - ses:DeleteReceiptRule
       - ses:DeleteReceiptRuleSet
       - ses:Describe*
       - ses:Get*
@@ -51,7 +53,9 @@ Statement:
       - ses:SetIdentityDkimEnabled
       - ses:SetIdentityFeedbackForwardingEnabled
       - ses:SetIdentityHeadersInNotificationsEnabled
+      - ses:SetIdentityMailFromDomain
       - ses:SetIdentityNotificationTopic
+      - ses:UpdateReceiptRule
       - ses:VerifyDomainDkim
       - ses:VerifyDomainIdentity
       - ses:VerifyEmailIdentity
