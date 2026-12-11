@@ -190,6 +190,33 @@ class KinesisStream(Terminator):
         )
 
 
+class SesConfigurationSet(DbTerminator):
+    @staticmethod
+    def create(credentials):
+        # ListConfigurationSets returns bare names and has no boto3 paginator.
+        def _paginate_configuration_sets(client):
+            names = []
+            kwargs = {}
+            while True:
+                result = client.list_configuration_sets(**kwargs)
+                names.extend(result.get('ConfigurationSets', []))
+                if not result.get('NextToken'):
+                    return names
+                kwargs['NextToken'] = result['NextToken']
+        return Terminator._create(credentials, SesConfigurationSet, 'sesv2', _paginate_configuration_sets)
+
+    @property
+    def id(self):
+        return self.instance
+
+    @property
+    def name(self):
+        return self.instance
+
+    def terminate(self):
+        self.client.delete_configuration_set(ConfigurationSetName=self.name)
+
+
 class SesIdentity(DbTerminator):
     @staticmethod
     def create(credentials):
