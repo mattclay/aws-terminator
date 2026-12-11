@@ -30,6 +30,8 @@ Statement:
       - sagemaker:CreateFeatureGroup
       # Creating, starting, or resizing notebook instance resources can incur charges.
       - sagemaker:CreateNotebookInstance
+      # Projects can provision or change resources that may incur charges.
+      - sagemaker:CreateProject
       # Creating or resizing a space can provision billable EBS storage.
       - sagemaker:CreateSpace
       # Creating or extending a training job can incur compute charges.
@@ -39,6 +41,7 @@ Statement:
       - sagemaker:UpdateEndpoint
       - sagemaker:UpdateFeatureGroup
       - sagemaker:UpdateNotebookInstance
+      - sagemaker:UpdateProject
       - sagemaker:UpdateSpace
       - sagemaker:UpdateTrainingJob
     Resource:
@@ -49,6 +52,7 @@ Statement:
       - 'arn:aws:sagemaker:{{ aws_region }}:{{ aws_account_id }}:endpoint/*'
       - 'arn:aws:sagemaker:{{ aws_region }}:{{ aws_account_id }}:feature-group/*'
       - 'arn:aws:sagemaker:{{ aws_region }}:{{ aws_account_id }}:notebook-instance/*'
+      - 'arn:aws:sagemaker:{{ aws_region }}:{{ aws_account_id }}:project/*'
       - 'arn:aws:sagemaker:{{ aws_region }}:{{ aws_account_id }}:space/*'
       - 'arn:aws:sagemaker:{{ aws_region }}:{{ aws_account_id }}:training-job/*'
 
@@ -123,6 +127,8 @@ Statement:
       - sagemaker:DeleteEndpoint
       - sagemaker:DeleteFeatureGroup
       - sagemaker:DeleteNotebookInstance
+      # DescribeProject and ListProjects are covered by sagemaker:Describe* and sagemaker:List*.
+      - sagemaker:DeleteProject
       - sagemaker:DeleteSpace
       - sagemaker:DeleteTrainingJob
       - sagemaker:StopNotebookInstance
@@ -150,6 +156,7 @@ Statement:
       - 'arn:aws:sagemaker:{{ aws_region }}:{{ aws_account_id }}:notebook-instance-lifecycle-config/*'
       - 'arn:aws:sagemaker:{{ aws_region }}:{{ aws_account_id }}:notebook-instance/*'
       - 'arn:aws:sagemaker:{{ aws_region }}:{{ aws_account_id }}:pipeline/*'
+      - 'arn:aws:sagemaker:{{ aws_region }}:{{ aws_account_id }}:project/*'
       - 'arn:aws:sagemaker:{{ aws_region }}:{{ aws_account_id }}:space/*'
       - 'arn:aws:sagemaker:{{ aws_region }}:{{ aws_account_id }}:training-job/*'
       - 'arn:aws:sagemaker:{{ aws_region }}:{{ aws_account_id }}:user-profile/*'
