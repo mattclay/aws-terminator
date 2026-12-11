@@ -73,6 +73,10 @@ Statement:
       - s3:PutObjectTagging
       - s3:PutObjectVersionTagging
       - s3:PutReplicationConfiguration
+      - s3vectors:GetVectorBucket
+      - s3vectors:ListIndexes
+      - s3vectors:ListTagsForResource
+      - s3vectors:ListVectorBuckets
     Resource: "*"
 
   - Sid: AllowGlobalUnrestrictedResourceActionsWhichIncurFees
@@ -131,5 +135,11 @@ Statement:
       - ecr:PutImageScanningConfiguration
       - ecr:PutLifecyclePolicy
       - ecr:SetRepositoryPolicy
+      - s3vectors:CreateVectorBucket
+      - s3vectors:DeleteIndex
+      - s3vectors:DeleteVectorBucket
+      - s3vectors:TagResource
+      - s3vectors:UntagResource
     Resource:
       - 'arn:aws:ecr:{{ aws_region }}:{{ aws_account_id }}:repository/*'
+      - 'arn:aws:s3vectors:{{ aws_region }}:{{ aws_account_id }}:bucket/ansible-test-*'
