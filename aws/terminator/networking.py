@@ -329,6 +329,31 @@ class Ec2VpcEndpoint(Terminator):
         self.client.delete_vpc_endpoints(VpcEndpointIds=[self.id])
 
 
+class Ec2VpcEndpointServiceConfiguration(DbTerminator):
+    @staticmethod
+    def create(credentials):
+        return Terminator._create(
+            credentials, Ec2VpcEndpointServiceConfiguration, 'ec2',
+            lambda client: client.describe_vpc_endpoint_service_configurations()['ServiceConfigurations'])
+
+    @property
+    def age_limit(self):
+        # The ec2_vpc_endpoint_connection integration test can run for up to 30 minutes;
+        # use a longer limit than the 20-minute default so an in-use service is not reaped.
+        return datetime.timedelta(minutes=40)
+
+    @property
+    def id(self):
+        return self.instance['ServiceId']
+
+    @property
+    def name(self):
+        return self.instance['ServiceName']
+
+    def terminate(self):
+        self.client.delete_vpc_endpoint_service_configurations(ServiceIds=[self.id])
+
+
 class Ec2Vpc(DbTerminator):
     @staticmethod
     def create(credentials):

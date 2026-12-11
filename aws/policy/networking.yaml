@@ -41,6 +41,7 @@ Statement:
     Action:
       - ec2:AcceptTransitGatewayPeeringAttachment
       - ec2:AcceptTransitGatewayVpcAttachment
+      - ec2:AcceptVpcEndpointConnections
       - ec2:AcceptVpcPeeringConnection
       - ec2:AllocateAddress
       - ec2:AssignPrivateIpAddresses
@@ -71,6 +72,7 @@ Statement:
       - ec2:CreateTransitGatewayVpcAttachment
       - ec2:CreateVpc
       - ec2:CreateVpcEndpoint
+      - ec2:CreateVpcEndpointServiceConfiguration
       - ec2:CreateVpcPeeringConnection
       - ec2:CreateVpnConnection
       - ec2:CreateVpnGateway
@@ -92,6 +94,7 @@ Statement:
       - ec2:DeleteTransitGatewayVpcAttachment
       - ec2:DeleteVpc
       - ec2:DeleteVpcEndpoints
+      - ec2:DeleteVpcEndpointServiceConfigurations
       - ec2:DeleteVpcPeeringConnection
       - ec2:DeleteVpnConnection
       - ec2:DeleteVpnGateway
@@ -108,8 +111,10 @@ Statement:
       - ec2:ModifyTransitGatewayVpcAttachment
       - ec2:ModifyVpcAttribute
       - ec2:ModifyVpcEndpoint
+      - ec2:ModifyVpcEndpointServicePermissions
       - ec2:RejectTransitGatewayPeeringAttachment
       - ec2:RejectTransitGatewayVpcAttachment
+      - ec2:RejectVpcEndpointConnections
       - ec2:RejectVpcPeeringConnection
       - ec2:ReleaseAddress
       - ec2:ReplaceNetworkAclAssociation
