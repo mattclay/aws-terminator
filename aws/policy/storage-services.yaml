@@ -131,5 +131,7 @@ Statement:
       - ecr:PutImageScanningConfiguration
       - ecr:PutLifecyclePolicy
       - ecr:SetRepositoryPolicy
+      - ecr:TagResource
+      - ecr:UntagResource
     Resource:
       - 'arn:aws:ecr:{{ aws_region }}:{{ aws_account_id }}:repository/*'
