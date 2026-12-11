@@ -278,6 +278,46 @@ class RdsDbCluster(Terminator):
         self.client.delete_db_cluster(DBClusterIdentifier=self.name, SkipFinalSnapshot=True)
 
 
+class DsqlCluster(Terminator):
+    @staticmethod
+    def create(credentials):
+        def get_clusters(client):
+            summaries = client.get_paginator('list_clusters').paginate().build_full_result()['clusters']
+            clusters = []
+            for summary in summaries:
+                try:
+                    clusters.append(client.get_cluster(identifier=summary['identifier']))
+                except client.exceptions.ResourceNotFoundException:
+                    pass  # deleted between list and get
+            return clusters
+
+        return Terminator._create(credentials, DsqlCluster, 'dsql', get_clusters)
+
+    @property
+    def id(self):
+        return self.instance['identifier']
+
+    @property
+    def age_limit(self):
+        return datetime.timedelta(minutes=60)
+
+    @property
+    def created_time(self):
+        return self.instance['creationTime']
+
+    @property
+    def ignore(self):
+        return self.instance['status'] in ('CREATING', 'UPDATING', 'DELETING', 'PENDING_DELETE', 'DELETED')
+
+    def terminate(self):
+        if self.instance.get('deletionProtectionEnabled'):
+            # Disabling deletion protection is asynchronous and deleting while UPDATING conflicts,
+            # so a later terminator run deletes the cluster.
+            self.client.update_cluster(identifier=self.id, deletionProtectionEnabled=False)
+            return
+        self.client.delete_cluster(identifier=self.id)
+
+
 class RdsDbClusterSnapshot(Terminator):
     @staticmethod
     def create(credentials):
