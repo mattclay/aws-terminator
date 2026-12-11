@@ -1,0 +1,179 @@
+Version: '2012-10-17'
+Statement:
+  - Sid: AllowGlobalUnrestrictedResourceActionsWhichIncurNoFees
+    Effect: Allow
+    Action:
+      - bedrock-agentcore:ListAgentRuntimeEndpoints
+      # Read calls used by the AgentCore runtime and endpoint info modules.
+      - bedrock-agentcore:ListAgentRuntimes
+      - bedrock-agentcore:ListMemories
+      # Read calls used by the foundation-model info module.
+      - bedrock:GetFoundationModel
+      - bedrock:ListFoundationModels
+      # The Nova Act info module lists workflow definition summaries and models.
+      - nova-act:ListModels
+      - nova-act:ListWorkflowDefinitions
+      # Read-only descriptions are unrestricted for the integration-test account.
+      - sagemaker:Describe*
+      - sagemaker:List*
+    Resource: "*"
+
+  - Sid: AllowGlobalRestrictedResourceActionsWhichIncurFees
+    Effect: Allow
+    Action:
+      - bedrock:InvokeModel
+      # Creating a workflow run starts execution and can incur charges.
+      - nova-act:CreateWorkflowRun
+      # These operations can provision or use billable endpoint hosting.
+      - sagemaker:CreateEndpoint
+      # Creating or reconfiguring a feature group can incur storage/throughput charges.
+      - sagemaker:CreateFeatureGroup
+      # Creating, starting, or resizing notebook instance resources can incur charges.
+      - sagemaker:CreateNotebookInstance
+      # Projects can provision or change resources that may incur charges.
+      - sagemaker:CreateProject
+      # Creating or resizing a space can provision billable EBS storage.
+      - sagemaker:CreateSpace
+      # Creating or extending a training job can incur compute charges.
+      - sagemaker:CreateTrainingJob
+      - sagemaker:InvokeEndpoint
+      - sagemaker:StartNotebookInstance
+      - sagemaker:UpdateEndpoint
+      - sagemaker:UpdateFeatureGroup
+      - sagemaker:UpdateNotebookInstance
+      - sagemaker:UpdateProject
+      - sagemaker:UpdateSpace
+      - sagemaker:UpdateTrainingJob
+    Resource:
+      - 'arn:aws:bedrock:{{ aws_region }}::foundation-model/*'
+      - 'arn:aws:nova-act:{{ aws_region }}:{{ aws_account_id }}:workflow-definition/*'
+      # CreateEndpoint and UpdateEndpoint require authorization on the endpoint config too.
+      - 'arn:aws:sagemaker:{{ aws_region }}:{{ aws_account_id }}:endpoint-config/*'
+      - 'arn:aws:sagemaker:{{ aws_region }}:{{ aws_account_id }}:endpoint/*'
+      - 'arn:aws:sagemaker:{{ aws_region }}:{{ aws_account_id }}:feature-group/*'
+      - 'arn:aws:sagemaker:{{ aws_region }}:{{ aws_account_id }}:notebook-instance/*'
+      - 'arn:aws:sagemaker:{{ aws_region }}:{{ aws_account_id }}:project/*'
+      - 'arn:aws:sagemaker:{{ aws_region }}:{{ aws_account_id }}:space/*'
+      - 'arn:aws:sagemaker:{{ aws_region }}:{{ aws_account_id }}:training-job/*'
+
+  - Sid: AllowGlobalRestrictedResourceActionsWhichIncurNoFees
+    Effect: Allow
+    Action:
+      # Endpoint lifecycle actions only; this does not match InvokeAgentRuntime.
+      - bedrock-agentcore:*AgentRuntimeEndpoint
+      - bedrock-agentcore:*TagResource
+      # Keep runtime configuration actions explicit: *AgentRuntime would also match the
+      # unused, billable InvokeAgentRuntime action.
+      - bedrock-agentcore:CreateAgentRuntime
+      - bedrock-agentcore:CreateMemory
+      # CreateAgentRuntime implicitly creates workload identities; cleanup requires delete.
+      - bedrock-agentcore:CreateWorkloadIdentity
+      - bedrock-agentcore:DeleteAgentRuntime
+      - bedrock-agentcore:DeleteMemory
+      - bedrock-agentcore:DeleteWorkloadIdentity
+      # GetAgentRuntime returns environment-variable values, so keep it resource-scoped.
+      - bedrock-agentcore:GetAgentRuntime
+      - bedrock-agentcore:GetMemory
+      - bedrock-agentcore:ListTagsForResource
+      # Optional runtime capacity-provider association.
+      - bedrock-agentcore:PassCapacityProvider
+      - bedrock-agentcore:UpdateAgentRuntime
+      - bedrock-agentcore:UpdateMemory
+      - bedrock-agentcore:UpdateMemoryRecordExpirySpecification
+      # Workflow-definition create/get/delete operations.
+      # Workflow-definition create/get/delete operations; ListWorkflowDefinitions is
+      # allowed separately because it ends in "Definitions".
+      - nova-act:*WorkflowDefinition
+      - nova-act:DeleteWorkflowRun
+      - nova-act:GetWorkflowRun
+      - nova-act:ListWorkflowRuns
+      - nova-act:UpdateWorkflowRun
+      # Matches Create/Delete/Describe/UpdateAppImageConfig; ListAppImageConfigs
+      # does not match (ends in "Configs").
+      - sagemaker:*AppImageConfig
+      # Matches Create/Delete/UpdateCodeRepository; DescribeCodeRepository is covered
+      # by sagemaker:Describe*. ListCodeRepositories does not match (ends in "Repositories")
+      - sagemaker:*CodeRepository
+      - sagemaker:*Domain
+      # Matches Create/Delete/UpdateEndpointConfig.
+      - sagemaker:*EndpointConfig
+      # Matches Create/Delete/UpdateImage; DescribeImage is covered by sagemaker:Describe*.
+      # ListImages does not match (ends in "Images"). *ImageVersion actions end in "Version"
+      # and are covered by sagemaker:*ImageVersion below.
+      - sagemaker:*Image
+      # Matches Create/Delete/Describe/UpdateImageVersion; ListImageVersions does not match
+      # (ends in "Versions") and is covered by sagemaker:List*.
+      - sagemaker:*ImageVersion
+      # Matches Create/Delete/Describe/UpdateInferenceComponent; ListInferenceComponents does not
+      # match (ends in "Components") and is covered by sagemaker:List*.
+      - sagemaker:*InferenceComponent
+      # Matches Create/DeleteModel; DescribeModel is covered by sagemaker:Describe*.
+      # ListModels does not match (ends in "Models")
+      - sagemaker:*Model
+      # Matches Create/Delete/UpdateModelPackage; DescribeModelPackage is covered by sagemaker:Describe*.
+      - sagemaker:*ModelPackage
+      # Matches Create/Delete/Describe/UpdateModelPackageGroup; ListModelPackageGroups
+      # does not match (ends in "Groups").
+      - sagemaker:*ModelPackageGroup
+      # Matches Create/Delete/UpdateNotebookInstance
+      - sagemaker:*NotebookInstanceLifecycleConfig
+      # Matches Create/Delete/Describe/UpdatePipeline.
+      - sagemaker:*Pipeline
+      # Matches AddTags and DeleteTags; ListTags also matches but is already
+      # covered by sagemaker:List* in unrestricted (IAM action matching is case-insensitive)
+      - sagemaker:*Tags
+      - sagemaker:*UserProfile
+      # Cleanup actions stop or remove billable SageMaker resources.
+      - sagemaker:DeleteEndpoint
+      - sagemaker:DeleteFeatureGroup
+      - sagemaker:DeleteNotebookInstance
+      # DescribeProject and ListProjects are covered by sagemaker:Describe* and sagemaker:List*.
+      - sagemaker:DeleteProject
+      - sagemaker:DeleteSpace
+      - sagemaker:DeleteTrainingJob
+      - sagemaker:StopNotebookInstance
+      - sagemaker:StopTrainingJob
+    Resource:
+      - 'arn:aws:bedrock-agentcore:{{ aws_region }}:{{ aws_account_id }}:memory/*'
+      - 'arn:aws:bedrock-agentcore:{{ aws_region }}:{{ aws_account_id }}:runtime/*'
+      # WorkloadIdentity resources created during AgentCore runtime lifecycle.
+      - 'arn:aws:bedrock-agentcore:{{ aws_region }}:{{ aws_account_id }}:workload-identity-directory/*'
+      - 'arn:aws:nova-act:{{ aws_region }}:{{ aws_account_id }}:workflow-definition/*'
+      - 'arn:aws:nova-act:{{ aws_region }}:{{ aws_account_id }}:workflow-definition/*/workflow-run/*'
+      - 'arn:aws:sagemaker:{{ aws_region }}:{{ aws_account_id }}:app-image-config/*'
+      - 'arn:aws:sagemaker:{{ aws_region }}:{{ aws_account_id }}:code-repository/*'
+      - 'arn:aws:sagemaker:{{ aws_region }}:{{ aws_account_id }}:domain/*'
+      - 'arn:aws:sagemaker:{{ aws_region }}:{{ aws_account_id }}:endpoint-config/*'
+      # Retained for no-fee sagemaker:*Tags permissions.
+      - 'arn:aws:sagemaker:{{ aws_region }}:{{ aws_account_id }}:endpoint/*'
+      - 'arn:aws:sagemaker:{{ aws_region }}:{{ aws_account_id }}:feature-group/*'
+      - 'arn:aws:sagemaker:{{ aws_region }}:{{ aws_account_id }}:image-version/*'
+      - 'arn:aws:sagemaker:{{ aws_region }}:{{ aws_account_id }}:image/*'
+      - 'arn:aws:sagemaker:{{ aws_region }}:{{ aws_account_id }}:inference-component/*'
+      - 'arn:aws:sagemaker:{{ aws_region }}:{{ aws_account_id }}:model-package-group/*'
+      - 'arn:aws:sagemaker:{{ aws_region }}:{{ aws_account_id }}:model-package/*'
+      - 'arn:aws:sagemaker:{{ aws_region }}:{{ aws_account_id }}:model/*'
+      - 'arn:aws:sagemaker:{{ aws_region }}:{{ aws_account_id }}:notebook-instance-lifecycle-config/*'
+      - 'arn:aws:sagemaker:{{ aws_region }}:{{ aws_account_id }}:notebook-instance/*'
+      - 'arn:aws:sagemaker:{{ aws_region }}:{{ aws_account_id }}:pipeline/*'
+      - 'arn:aws:sagemaker:{{ aws_region }}:{{ aws_account_id }}:project/*'
+      - 'arn:aws:sagemaker:{{ aws_region }}:{{ aws_account_id }}:space/*'
+      - 'arn:aws:sagemaker:{{ aws_region }}:{{ aws_account_id }}:training-job/*'
+      - 'arn:aws:sagemaker:{{ aws_region }}:{{ aws_account_id }}:user-profile/*'
+
+  - Sid: AllowAIServiceLinkedRoleCreation
+    Effect: Allow
+    Action:
+      - iam:CreateServiceLinkedRole
+    Resource:
+      - 'arn:aws:iam::{{ aws_account_id }}:role/aws-service-role/bedrock-agentcore.amazonaws.com/*'
+      - 'arn:aws:iam::{{ aws_account_id }}:role/aws-service-role/nova-act.amazonaws.com/*'
+      - 'arn:aws:iam::{{ aws_account_id }}:role/aws-service-role/runtime-identity.bedrock-agentcore.amazonaws.com/*'
+      - 'arn:aws:iam::{{ aws_account_id }}:role/aws-service-role/sagemaker.amazonaws.com/*'
+    Condition:
+      ForAnyValue:StringEquals:
+        iam:AWSServiceName:
+          - 'bedrock-agentcore.amazonaws.com'
+          - 'nova-act.amazonaws.com'
+          - 'runtime-identity.bedrock-agentcore.amazonaws.com'
+          - 'sagemaker.amazonaws.com'

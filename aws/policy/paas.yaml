@@ -1,171 +1,149 @@
 Version: '2012-10-17'
 Statement:
 
-  - Sid: AllowResourceRestrictedActionsWhichIncurFees
+  # Merged AllowUnrestrictedResourceActionsWhichIncurFees into this section
+  # to save policy size.
+  - Sid: AllowGlobalUnrestrictedResourceActionsWhichIncurFees
     Effect: Allow
     Action:
-      - bedrock:InvokeAgent
-      - bedrock:InvokeModel
+      - cloudfront:CreateDistribution
+      - cloudfront:CreateStreamingDistribution*
+      - ecs:CreateCluster
+    Resource:
+      - "*"
+
+  # Merged AllowUnrestrictedResourceActionsWhichIncurNoFees into this section
+  # to save policy size.
+  - Sid: AllowGlobalUnrestrictedResourceActionsWhichIncurNoFees
+    Effect: Allow
+    Action:
+      - cloudfront:CreateCloudFrontOriginAccessIdentity
+      - cloudfront:Get*
+      - cloudfront:List*
+      # Matches TagResource and UntagResource (IAM action matching is case-insensitive)
+      - ecs:*TagResource
+      - ecs:DeregisterTaskDefinition
+      - ecs:Describe*
+      - ecs:List*
+      - ecs:PutAccountSetting
+      - ecs:RegisterTaskDefinition
+      - lambda:GetEventSourceMapping
+      - lambda:List*
+    Resource:
+      - "*"
+
+  # Merged AllowGlobalRestrictedResourceActionsWhichIncurFees (ECS) into this
+  # section to save policy size.
+  - Sid: AllowGlobalRestrictedResourceActionsWhichIncurFees
+    Effect: Allow
+    Action:
+      - ecs:*CapacityProvider*
+      - ecs:CreateService
+      - ecs:DeleteCluster
+      - ecs:DeleteService
+      - ecs:RunTask
+      - ecs:StartTask
+      - ecs:StopTask
+      - ecs:UpdateCluster
+      - ecs:UpdateService
       - eks:CreateCluster
       - eks:CreateNodegroup
       - eks:UpdateNodegroupConfig
       - lambda:InvokeFunction
       - lightsail:CreateInstances
-      - lightsail:StartInstance
       - lightsail:CreateInstanceSnapshot
-      - ecr:CompleteLayerUpload
-      - ecr:InitiateLayerUpload
-      - ecr:PutImage
-      - ecr:UploadLayerPart
+      - lightsail:StartInstance
     Resource:
-      - 'arn:aws:bedrock:{{ aws_region }}:{{ aws_account_id }}:agent-alias/*'
-      - 'arn:aws:bedrock:{{ aws_region }}::foundation-model/*'
+      - 'arn:aws:ecs:{{ aws_region }}:{{ aws_account_id }}:*'
       - 'arn:aws:eks:{{ aws_region }}:{{ aws_account_id }}:cluster/*'
       - 'arn:aws:eks:{{ aws_region }}:{{ aws_account_id }}:nodegroup/*/*/*'
       - 'arn:aws:lambda:{{ aws_region }}:{{ aws_account_id }}:function:*'
       - 'arn:aws:lightsail:{{ aws_region }}:{{ aws_account_id }}:*'
-      - 'arn:aws:ecr:{{ aws_region }}:{{ aws_account_id }}:repository/*'
 
-  - Sid: AllowResourceRestrictedActionsWhichIncurNoFees
+  - Sid: AllowGlobalRestrictedResourceActionsWhichIncurNoFees
     Effect: Allow
     Action:
-      - bedrock:CreateAgent*
-      - bedrock:DeleteAgent*
-      - bedrock:DisableAgentActionGroup
-      - bedrock:GetAgent*
-      - bedrock:ListAgent*
-      - bedrock:PrepareAgent
-      - bedrock:UpdateAgent*
-      - cloudfront:CreateCachePolicy
+      # Matches Create/Delete/UpdateCachePolicy; GetCachePolicy is already
+      # covered by cloudfront:Get* in unrestricted (IAM action matching is case-insensitive)
+      - cloudfront:*CachePolicy
+      # Matches Create/Delete/UpdateOriginRequestPolicy; GetOriginRequestPolicy is already
+      # covered by cloudfront:Get* in unrestricted (IAM action matching is case-insensitive)
+      - cloudfront:*OriginRequestPolicy
+      # Matches TagResource and UntagResource (IAM action matching is case-insensitive)
+      - cloudfront:*TagResource
       - cloudfront:CreateFunction
       - cloudfront:CreateInvalidation
-      - cloudfront:CreateOriginRequestPolicy
       - cloudfront:DeleteCloudFrontOriginAccessIdentity
-      - cloudfront:DeleteCachePolicy
       - cloudfront:DeleteDistribution
       - cloudfront:DeleteFunction
-      - cloudfront:DeleteOriginRequestPolicy
       - cloudfront:DeleteStreamingDistribution
       - cloudfront:DescribeFunction
       - cloudfront:PublishFunction
-      - cloudfront:TagResource
-      - cloudfront:UntagResource
-      - cloudfront:UpdateCachePolicy
       - cloudfront:UpdateCloudFrontOriginAccessIdentity
       - cloudfront:UpdateDistribution
       - cloudfront:UpdateFunction
-      - cloudfront:UpdateOriginRequestPolicy
-      - ecr:DeleteLifecyclePolicy
-      - ecr:DeleteRepository
-      - ecr:DeleteRepositoryPolicy
-      - ecr:GetLifecyclePolicy
-      - ecr:GetRepositoryPolicy
-      - ecr:PutImageScanningConfiguration
-      - ecr:PutLifecyclePolicy
-      - ecr:SetRepositoryPolicy
-      - ecr:BatchDeleteImages
-      - ecr:BatchCheckLayerAvailability
+      # Matches Create/DeleteFargateProfile; DescribeFargateProfile is covered
+      # by eks:Describe*. ListFargateProfiles does not match (ends in "Profiles")
+      - eks:*FargateProfile
+      # Matches TagResource and UntagResource (IAM action matching is case-insensitive)
+      - eks:*TagResource
       - eks:DeleteCluster
+      - eks:DeleteNodegroup
       - eks:Describe*
       - eks:List*
-      - eks:CreateFargateProfile
-      - eks:DeleteFargateProfile
-      - eks:TagResource
-      - eks:UntagResource
-      - eks:DescribeNodegroup
       - eks:UpdateNodegroupVersion
-      - eks:DeleteNodegroup
-      - elasticbeanstalk:CreateApplication
-      - elasticbeanstalk:DeleteApplication
+      # Matches Create/Delete/UpdateApplication; DescribeApplications does not match
+      # (ends in "Applications"). *ApplicationVersion actions end in "Version"
+      - elasticbeanstalk:*Application
       - elasticbeanstalk:Describe*
-      - elasticbeanstalk:UpdateApplication
+      # Matches Create/Delete/Get/UpdateAlias; ListAliases does not match
+      # because it ends in "Aliases" not "Alias" (IAM action matching is case-insensitive)
+      - lambda:*Alias
+      # Matches TagResource and UntagResource (IAM action matching is case-insensitive)
+      - lambda:*TagResource
       - lambda:AddPermission
-      - lambda:CreateAlias
       - lambda:CreateFunction
-      - lambda:DeleteAlias
       - lambda:DeleteFunction
       - lambda:DeleteLayerVersion
-      - lambda:GetAlias
       - lambda:GetFunction
       - lambda:GetFunctionConfiguration
       - lambda:GetLayerVersion
       - lambda:GetPolicy
-      - lambda:ListLayerVersions
-      - lambda:ListTags
       - lambda:PublishLayerVersion
       - lambda:RemovePermission
-      - lambda:TagResource
-      - lambda:UntagResource
-      - lambda:UpdateAlias
       - lambda:UpdateFunctionCode
       - lambda:UpdateFunctionConfiguration
       - lightsail:AllocateStaticIp
       - lightsail:CreateKeyPair
       - lightsail:DeleteInstance
-      - lightsail:DeleteKeyPair
-      - lightsail:GetInstance
-      - lightsail:GetInstances
-      - lightsail:GetKeyPairs
-      - lightsail:GetStaticIp
-      - lightsail:GetStaticIps
-      - lightsail:RebootInstance
-      - lightsail:StopInstance
-      - lightsail:ReleaseStaticIp
-      - lightsail:PutInstancePublicPorts
-      - lightsail:GetInstanceSnapshot
       - lightsail:DeleteInstanceSnapshot
-      - lightsail:GetInstanceSnapshots
+      - lightsail:DeleteKeyPair
+      - lightsail:Get*
+      - lightsail:PutInstancePublicPorts
+      - lightsail:RebootInstance
+      - lightsail:ReleaseStaticIp
+      - lightsail:StopInstance
     Resource:
-      - 'arn:aws:bedrock:{{ aws_region }}:{{ aws_account_id }}:agent/*'
-      - 'arn:aws:bedrock:{{ aws_region }}:{{ aws_account_id }}:agent-alias/*'
+      # CloudFront is a global service (no region in ARNs)
       - 'arn:aws:cloudfront::{{ aws_account_id }}:cache-policy/*'
       - 'arn:aws:cloudfront::{{ aws_account_id }}:distribution/*'
       - 'arn:aws:cloudfront::{{ aws_account_id }}:function/*'
       - 'arn:aws:cloudfront::{{ aws_account_id }}:origin-access-identity/*'
       - 'arn:aws:cloudfront::{{ aws_account_id }}:origin-request-policy/*'
       - 'arn:aws:cloudfront::{{ aws_account_id }}:streaming-distribution/*'
-      - 'arn:aws:ecr:{{ aws_region }}:{{ aws_account_id }}:repository/*'
       - 'arn:aws:eks:{{ aws_region }}:{{ aws_account_id }}:cluster/*'
       - 'arn:aws:eks:{{ aws_region }}:{{ aws_account_id }}:fargateprofile/*/*/*'
       - 'arn:aws:eks:{{ aws_region }}:{{ aws_account_id }}:nodegroup/*/*/*'
       - 'arn:aws:elasticbeanstalk:{{ aws_region }}:{{ aws_account_id }}:application/*'
       - 'arn:aws:lambda:{{ aws_region }}:{{ aws_account_id }}:function:*'
-      - 'arn:aws:lightsail:{{ aws_region }}:{{ aws_account_id }}:*'
       - 'arn:aws:lambda:{{ aws_region }}:{{ aws_account_id }}:layer:*'
-
-  - Sid: AllowUnrestrictedResourceActionsWhichIncurFees
-    Effect: Allow
-    Action:
-      - cloudfront:CreateDistribution
-      - cloudfront:CreateStreamingDistribution
-      - cloudfront:CreateStreamingDistributionWithTags
-    Resource:
-      - "*"
-
-  - Sid: AllowUnrestrictedResourceActionsWhichIncurNoFees
-    Effect: Allow
-    Action:
-      - bedrock:ListFoundationModels
-      - bedrock:GetFoundationModel
-      - cloudfront:CreateCloudFrontOriginAccessIdentity
-      - cloudfront:Get*
-      - cloudfront:List*
-      - ecr:GetAuthorizationToken
-      - ecr:CreateRepository
-      - ecr:Describe*
-      - ecr:List*
-      - ecr:PutImageTagMutability
-      - lambda:GetEventSourceMapping
-      - lambda:List*
-    Resource:
-      - "*"
-
+      - 'arn:aws:lightsail:{{ aws_region }}:{{ aws_account_id }}:*'
   - Sid: AllowLambdaEventSourceMappings
     Effect: Allow
     Action:
       - lambda:CreateEventSourceMapping
-      - lambda:UpdateEventSourceMapping
       - lambda:DeleteEventSourceMapping
+      - lambda:UpdateEventSourceMapping
     Resource:
       - "*"
     Condition:
@@ -173,37 +151,12 @@ Statement:
         lambda:FunctionArn:
           - arn:aws:lambda:{{ aws_region }}:{{ aws_account_id }}:function:*
 
-  - Sid: AllowGlobalUnrestrictedResourceActionsWhichIncurFees
+  # Used to test some of the cross-account features
+  - Sid: PermitReadOnlyThirdParty
     Effect: Allow
     Action:
-      - ecs:CreateCluster
-    Resource: "*"
-
-  - Sid: AllowGlobalUnrestrictedResourceActionsWhichIncurNoFees
-    Effect: Allow
-    Action:
-      - ecs:Describe*
-      - ecs:List*
-      - ecs:TagResource
-      - ecs:UntagResource
-      - ecs:PutAccountSetting
-      - ecs:RegisterTaskDefinition
-      - ecs:DeregisterTaskDefinition
+      - SNS:Subscribe
+      - SNS:Unsubscribe
     Resource:
-      - "*"
-
-  - Sid: AllowGlobalRestrictedResourceActionsWhichIncurFees
-    Effect: Allow
-    Action:
-      - ecs:RunTask
-      - ecs:StartTask
-      - ecs:StopTask
-      - ecs:DeleteCluster
-      - ecs:CreateService
-      - ecs:DeleteService
-      - ecs:UpdateService
-      - ecs:UpdateCluster
-      - ecs:*CapacityProvider
-      - ecs:PutClusterCapacityProviders
-    Resource:
-      - 'arn:aws:ecs:{{ aws_region }}:{{ aws_account_id }}:*'
+      # https://aws.amazon.com/blogs/aws/subscribe-to-aws-public-ip-address-changes-via-amazon-sns/
+      - 'arn:aws:sns:us-east-1:806199016981:AmazonIpSpaceChanged'

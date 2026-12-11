@@ -91,23 +91,7 @@ After you have tested that your terminator class can be used by `cleanup.py`, su
 
 ## IAM Policy Organization
 
-### Structure
-
-Policy docs are in `aws/policy/{group}.yaml`, arranged by the test group.
-
-### Policy Groups
-- Application Services: CloudFormation, SQS, SNS, SES
-- Application Security: Inspector, WAF, etc
-- Data Services: Glacier, Glue, Redshift, RDS, etc
-- Compute: Autoscaling, EC2, ELBs, etc
-- Networking: VPC, ACLs, route tables, NAT Gateways, IGW/VGW, security groups, etc
-- PAAS: ECR, EKR, Lambda, etc
-- Security Services: IAM, KMS, STS, etc
-- Storage Services: S3, etc
-
-### IAM Elements
-
-Policies should generally use the least permissive Actions, Resouces, and Conditions possible. However, there is also a need to prevent policies from exceeding the AWS maximum 6144 characters per policy and 10 policies per account. To help with this wildcards are generally permitted for `Describe*` and `List*` actions for non-security related services.  For example, `ec2:Describe*` is permitted.
+Policy files are in `aws/policy/{group}.yaml`, arranged by service domain. For detailed guidelines on action placement, naming conventions, wildcarding rules, and how to add new services, see the [Policy Guidelines](POLICY-GUIDELINES.md).
 
 # Deploying to AWS
 Deploying to AWS is done using an Ansible playbook, which can be easily run with make using the provided Makefile.
@@ -121,6 +105,12 @@ The playbook requires the following environment variables to be set:
 ## Deployment Process
 
 Initial setup can be handled by an administrator, with further updates to the deployment by a power user.
+
+### Authentication
+
+For deployment to the default Ansible accounts, users must use Red Hat SSO.
+
+Using [rh-aws-saml-login](https://github.com/app-sre/rh-aws-saml-login) is recommended.
 
 ### Administrator
 
@@ -137,18 +127,14 @@ This user should have the following AWS Managed Policies applied:
 
 ### Steps to update permissions and terminator for AWS pull requests
 
-Use Python 2 (Python 3 not fully supported yet)
-
 Modify IAM permissions:
   - update the appropriate test policy in the policy directory (policy groups are defined below)
-  - export AWS_PROFILE=youraworksuser
-  - assume arn:aws:iam::966509639900:role/administrator
-  - export the sts credentials and unset AWS_PROFILE
+  - authenticate to the test account
   - deploy permissions to dev running `make test_policy STAGE=dev`
 
 Check the permissions by running the integration tests:
   - make sure there is no test/integration/cloud-config-aws.yml (will override CI credentials)
-  - make sure CI key is in ~/.ansible-core-ci.key
+  - make sure CI key is in ~/.ansible-core-ci.auth
   - run tests with `ansible-test integration [module] --remote-stage dev --docker default -v`
 
 If tests create a resource:
@@ -160,7 +146,9 @@ If tests create a resource:
 Make a pull request to CI
 
 If tests pass and CI PR is ready to merge:
+  - authenticate to the test account
   - deploy to prod with `make test_policy STAGE=prod`
 
 If there are modifications to the terminator:
-  - after deploying to dev and prod run `make terminator_lambda` using aworks user credentials
+  - authenticate to the lambda account
+  - run `make terminator_lambda`

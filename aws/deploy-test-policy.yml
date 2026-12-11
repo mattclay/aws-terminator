@@ -68,7 +68,10 @@
             - Action: sts:AssumeRole
               Effect: Allow
               Principal:
-                AWS: 'arn:aws:iam::{{ lambda_account_id }}:root'
+                AWS: [
+                  "arn:aws:iam::{{ lambda_account_id }}:root",
+                  "arn:aws:iam::{{ access_account_id }}:root"
+                ]
     - name: create iam role for lambda functions created by integration tests
       tags: iam
       amazon.aws.iam_role:

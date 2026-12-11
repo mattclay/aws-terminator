@@ -3,50 +3,7 @@ Statement:
   - Sid: AllowGlobalUnrestrictedResourceActionsWhichIncurNoFees
     Effect: Allow
     Action:
-      - s3:CreateAccessPoint*
-      - s3:CreateBucket
-      - s3:DeleteAccessPoint*
-      - s3:DeleteBucket
-      - s3:DeleteBucketOwnershipControls
-      - s3:DeleteObject
-      - s3:DeleteObjects
-      - s3:DeleteObjectTagging
-      - s3:DeleteObjectVersion
-      - s3:DeleteObjectVersionTagging
-      - s3:Get*
-      - s3:HeadBucket
-      - s3:HeadObject
-      - s3:List*
-      - s3:PutAccelerateConfiguration
-      - s3:PutBucketAcl
-      - s3:PutBucketLogging
-      - s3:PutBucketNotification
-      - s3:PutBucketObjectLockConfiguration
-      - s3:PutBucketOwnershipControls
-      - s3:PutBucketPolicy
-      - s3:PutBucketPublicAccessBlock
-      - s3:PutBucketRequestPayment
-      - s3:PutBucketTagging
-      - s3:PutBucketVersioning
-      - s3:PutEncryptionConfiguration
-      - s3:PutInventoryConfiguration
-      - s3:PutLifecycleConfiguration
-      - s3:PutObject
-      - s3:PutObjectAcl
-      - s3:PutObjectTagging
-      - s3:PutObjectVersionTagging
-      - s3:PutReplicationConfiguration
-      - elasticfilesystem:CreateFileSystem
-      - elasticfilesystem:CreateMountTarget
-      - elasticfilesystem:CreateTags
-      - elasticfilesystem:DeleteFileSystem
-      - elasticfilesystem:DeleteMountTarget
-      - elasticfilesystem:Describe*
-      - elasticfilesystem:List*
-      - elasticfilesystem:PutLifecycleConfiguration
-      - elasticfilesystem:TagResource
-      - elasticfilesystem:UntagResource
-      - elasticfilesystem:UpdateFileSystem
+      - backup-storage:MountCapsule
       - backup:CreateBackupPlan
       - backup:CreateBackupSelection
       - backup:CreateBackupVault
@@ -59,9 +16,63 @@ Statement:
       - backup:TagResource
       - backup:UntagResource
       - backup:UpdateBackupPlan
-      - backup-storage:MountCapsule
+      - ecr:CreateRepository
+      - ecr:Describe*
+      - ecr:Get*
+      - ecr:List*
+      - ecr:PutImageTagMutability
+      - elasticfilesystem:CreateFileSystem
+      - elasticfilesystem:CreateMountTarget
+      - elasticfilesystem:CreateTags
+      - elasticfilesystem:DeleteFileSystem
+      - elasticfilesystem:DeleteMountTarget
+      - elasticfilesystem:Describe*
+      - elasticfilesystem:List*
+      - elasticfilesystem:PutLifecycleConfiguration
+      - elasticfilesystem:TagResource
+      - elasticfilesystem:UntagResource
+      - elasticfilesystem:UpdateFileSystem
       - memorydb:Describe*
       - memorydb:List*
+      - s3:CreateAccessPoint*
+      - s3:CreateBucket
+      - s3:DeleteAccessPoint*
+      - s3:DeleteBucket
+      - s3:DeleteBucketCors
+      - s3:DeleteBucketLifecycle
+      - s3:DeleteBucketMetricsConfiguration
+      - s3:DeleteBucketOwnershipControls
+      - s3:DeleteBucketWebsite
+      - s3:DeleteObject
+      - s3:DeleteObjects
+      - s3:DeleteObjectTagging
+      - s3:DeleteObjectVersion
+      - s3:DeleteObjectVersionTagging
+      - s3:Get*
+      - s3:HeadBucket
+      - s3:HeadObject
+      - s3:List*
+      - s3:PutAccelerateConfiguration
+      - s3:PutBucketAcl
+      - s3:PutBucketCors
+      - s3:PutBucketLogging
+      - s3:PutBucketNotification
+      - s3:PutBucketObjectLockConfiguration
+      - s3:PutBucketOwnershipControls
+      - s3:PutBucketPolicy
+      - s3:PutBucketPublicAccessBlock
+      - s3:PutBucketRequestPayment
+      - s3:PutBucketTagging
+      - s3:PutBucketVersioning
+      - s3:PutBucketWebsite
+      - s3:PutEncryptionConfiguration
+      - s3:PutInventoryConfiguration
+      - s3:PutLifecycleConfiguration
+      - s3:PutObject
+      - s3:PutObjectAcl
+      - s3:PutObjectTagging
+      - s3:PutObjectVersionTagging
+      - s3:PutReplicationConfiguration
     Resource: "*"
 
   - Sid: AllowGlobalUnrestrictedResourceActionsWhichIncurFees
@@ -70,7 +81,7 @@ Statement:
       - s3:PutMetricsConfiguration
     Resource: "*"
 
-  - Sid: AllowRegionalRestrictedResourceActionsWhichIncurFees
+  - Sid: AllowRegionalUnrestrictedResourceActionsWhichIncurFees
     Effect: Allow
     Action:
       - memorydb:CreateCluster
@@ -84,16 +95,41 @@ Statement:
   - Sid: AllowRegionalRestrictedResourceActionsWhichIncurNoFees
     Effect: Allow
     Action:
+      - memorydb:CreateACL
       - memorydb:CreateParameterGroup
       - memorydb:CreateSubnetGroup
       - memorydb:CreateUser
-      - memorydb:CreateACL
       - memorydb:DeleteACL
       - memorydb:DeleteCluster
       - memorydb:DeleteParameterGroup
-      - memorydb:DeleleSnapshot
+      - memorydb:DeleteSnapshot
       - memorydb:DeleteSubnetGroup
       - memorydb:DeleteUser
       - memorydb:TagResource
     Resource:
       - 'arn:aws:memorydb:{{ aws_region }}:{{ aws_account_id }}:*'
+
+  - Sid: AllowGlobalRestrictedResourceActionsWhichIncurFees
+    Effect: Allow
+    Action:
+      - ecr:CompleteLayerUpload
+      - ecr:InitiateLayerUpload
+      - ecr:PutImage
+      - ecr:UploadLayerPart
+    Resource:
+      - 'arn:aws:ecr:{{ aws_region }}:{{ aws_account_id }}:repository/*'
+
+  - Sid: AllowGlobalRestrictedResourceActionsWhichIncurNoFees
+    Effect: Allow
+    Action:
+      - ecr:BatchCheckLayerAvailability
+      - ecr:BatchDeleteImages
+      - ecr:BatchGetImage
+      - ecr:DeleteLifecyclePolicy
+      - ecr:DeleteRepository
+      - ecr:DeleteRepositoryPolicy
+      - ecr:PutImageScanningConfiguration
+      - ecr:PutLifecyclePolicy
+      - ecr:SetRepositoryPolicy
+    Resource:
+      - 'arn:aws:ecr:{{ aws_region }}:{{ aws_account_id }}:repository/*'

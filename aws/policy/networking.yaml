@@ -3,26 +3,38 @@ Statement:
   - Sid: AllowGlobalUnrestrictedResourceActionsWhichIncurNoFees
     Effect: Allow
     Action:
+      - network-firewall:Describe*
+      - network-firewall:List*
       - route53:ActivateKeySigningKey
-      - route53:ChangeResourceRecordSets
-      - route53:List*
-      - route53:CreateHostedZone
-      - route53:CreateKeySigningKey
-      - route53:Get*
-      - route53:DeleteHostedZone
-      - route53:UpdateHostedZoneComment
       - route53:AssociateVPCWithHostedZone
+      - route53:ChangeResourceRecordSets
       - route53:ChangeTagsForResource
       - route53:CreateHealthCheck
+      - route53:CreateHostedZone
+      - route53:CreateKeySigningKey
       - route53:DeactivateKeySigningKey
       - route53:DeleteHealthCheck
+      - route53:DeleteHostedZone
       - route53:DeleteKeySigningKey
       - route53:DisableHostedZoneDNSSEC
       - route53:EnableHostedZoneDNSSEC
+      - route53:Get*
+      - route53:List*
       - route53:UpdateHealthCheck
-      - network-firewall:List*
-      - network-firewall:Describe*
+      - route53:UpdateHostedZoneComment
     Resource: "*"
+
+  # NAT gateways incur hourly and data processing charges once provisioned.
+  - Sid: AllowRegionalUnrestrictedResourceActionsWhichIncurFees
+    Effect: Allow
+    Action:
+      - ec2:CreateNatGateway
+    Resource:
+      - "*"
+    Condition:
+      StringEquals:
+        ec2:Region:
+          - '{{ aws_region }}'
 
   - Sid: AllowRegionalUnrestrictedResourceActionsWhichIncurNoFees
     Effect: Allow
@@ -31,9 +43,8 @@ Statement:
       - ec2:AcceptTransitGatewayVpcAttachment
       - ec2:AcceptVpcPeeringConnection
       - ec2:AllocateAddress
-      - ec2:AssociateAddress
       - ec2:AssignPrivateIpAddresses
-      - ec2:UnassignPrivateIpAddresses
+      - ec2:AssociateAddress
       - ec2:AssociateDhcpOptions
       - ec2:AssociateRouteTable
       - ec2:AssociateSubnetCidrBlock
@@ -47,10 +58,6 @@ Statement:
       - ec2:CreateDhcpOptions
       - ec2:CreateEgressOnlyInternetGateway
       - ec2:CreateInternetGateway
-      - ec2:CreateNatGateway
-      - ec2:CreateTransitGateway
-      - ec2:CreateTransitGatewayPeeringAttachment
-      - ec2:CreateTransitGatewayVpcAttachment
       - ec2:CreateNetworkAcl
       - ec2:CreateNetworkAclEntry
       - ec2:CreateNetworkInterface
@@ -59,6 +66,9 @@ Statement:
       - ec2:CreateRouteTable
       - ec2:CreateSecurityGroup
       - ec2:CreateSubnet
+      - ec2:CreateTransitGateway
+      - ec2:CreateTransitGatewayPeeringAttachment
+      - ec2:CreateTransitGatewayVpcAttachment
       - ec2:CreateVpc
       - ec2:CreateVpcEndpoint
       - ec2:CreateVpcPeeringConnection
@@ -77,14 +87,14 @@ Statement:
       - ec2:DeleteRouteTable
       - ec2:DeleteSecurityGroup
       - ec2:DeleteSubnet
+      - ec2:DeleteTransitGateway
+      - ec2:DeleteTransitGatewayPeeringAttachment
+      - ec2:DeleteTransitGatewayVpcAttachment
       - ec2:DeleteVpc
       - ec2:DeleteVpcEndpoints
       - ec2:DeleteVpcPeeringConnection
       - ec2:DeleteVpnConnection
       - ec2:DeleteVpnGateway
-      - ec2:DeleteTransitGateway
-      - ec2:DeleteTransitGatewayPeeringAttachment
-      - ec2:DeleteTransitGatewayVpcAttachment
       - ec2:DetachInternetGateway
       - ec2:DetachNetworkInterface
       - ec2:DetachVpnGateway
@@ -108,6 +118,7 @@ Statement:
       # - ec2:ReplaceRouteTableAssociation
       - ec2:RevokeSecurityGroupEgress
       - ec2:RevokeSecurityGroupIngress
+      - ec2:UnassignPrivateIpAddresses
       - ec2:UpdateSecurityGroupRuleDescriptionsEgress
       - ec2:UpdateSecurityGroupRuleDescriptionsIngress
     Resource:
@@ -120,6 +131,8 @@ Statement:
   - Sid: AllowRegionalRestrictedResourceActionsWhichIncurNoFees
     Effect: Allow
     Action:
+      # Matches TagResource and UntagResource (IAM action matching is case-insensitive)
+      - network-firewall:*TagResource
       - network-firewall:AssociateFirewallPolicy
       - network-firewall:CreateFirewallPolicy
       - network-firewall:CreateRuleGroup
@@ -127,8 +140,6 @@ Statement:
       - network-firewall:DeleteResourcePolicy
       - network-firewall:DeleteRuleGroup
       - network-firewall:PutResourcePolicy
-      - network-firewall:TagResource
-      - network-firewall:UntagResource
       - network-firewall:UpdateFirewallDeleteProtection
       - network-firewall:UpdateFirewallDescription
       - network-firewall:UpdateFirewallPolicy
@@ -137,8 +148,8 @@ Statement:
       - network-firewall:UpdateRuleGroup
       - network-firewall:UpdateSubnetChangeProtection
     Resource:
-      - 'arn:aws:network-firewall:{{ aws_region }}:{{ aws_account_id }}:firewall/AnsibleTest-*'
       - 'arn:aws:network-firewall:{{ aws_region }}:{{ aws_account_id }}:firewall-policy/AnsibleTest-*'
+      - 'arn:aws:network-firewall:{{ aws_region }}:{{ aws_account_id }}:firewall/AnsibleTest-*'
       - 'arn:aws:network-firewall:{{ aws_region }}:{{ aws_account_id }}:stateful-rulegroup/AnsibleTest-*'
       - 'arn:aws:network-firewall:{{ aws_region }}:{{ aws_account_id }}:stateless-rulegroup/AnsibleTest-*'
 
@@ -152,7 +163,7 @@ Statement:
     Resource:
       - 'arn:aws:network-firewall:{{ aws_region }}:{{ aws_account_id }}:firewall/AnsibleTest-*'
 
-  - Sid: AllowGlobalResourceRestrictedActionsWhichIncurNoFees
+  - Sid: AllowGlobalRestrictedResourceActionsWhichIncurNoFees
     Effect: Allow
     Action:
       - apigateway:DELETE
