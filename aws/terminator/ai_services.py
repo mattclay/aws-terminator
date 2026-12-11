@@ -1,6 +1,6 @@
 import botocore.exceptions
 
-from . import Terminator
+from . import DbTerminator, Terminator
 
 
 class BedrockAgentCoreRuntime(Terminator):
@@ -148,6 +148,52 @@ class NovaActWorkflowRun(Terminator):
         self.client.delete_workflow_run(
             workflowDefinitionName=self.instance['workflowDefinitionName'],
             workflowRunId=self.id
+        )
+
+
+class NovaActSession(DbTerminator):
+    @staticmethod
+    def create(credentials):
+        def _paginate_sessions(client):
+            definitions = (
+                client.get_paginator('list_workflow_definitions')
+                .paginate()
+                .build_full_result()['workflowDefinitionSummaries']
+            )
+            sessions = []
+            for definition in definitions:
+                workflow_definition_name = definition['workflowDefinitionName']
+                workflow_runs = client.get_paginator('list_workflow_runs').paginate(
+                    workflowDefinitionName=workflow_definition_name
+                ).build_full_result()['workflowRunSummaries']
+                for workflow_run in workflow_runs:
+                    workflow_run_id = workflow_run['workflowRunId']
+                    session_summaries = client.get_paginator('list_sessions').paginate(
+                        workflowDefinitionName=workflow_definition_name,
+                        workflowRunId=workflow_run_id
+                    ).build_full_result()['sessionSummaries']
+                    for session in session_summaries:
+                        session['workflowDefinitionName'] = workflow_definition_name
+                        session['workflowRunId'] = workflow_run_id
+                        sessions.append(session)
+            return sessions
+
+        return Terminator._create(
+            credentials, NovaActSession, 'nova-act', _paginate_sessions)
+
+    @property
+    def id(self):
+        return self.instance['sessionId']
+
+    @property
+    def name(self):
+        return self.instance['sessionId']
+
+    def terminate(self):
+        # Nova Act has no individual session delete operation.
+        self.client.delete_workflow_run(
+            workflowDefinitionName=self.instance['workflowDefinitionName'],
+            workflowRunId=self.instance['workflowRunId']
         )
 
 
