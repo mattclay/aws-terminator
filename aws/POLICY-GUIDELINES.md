@@ -14,7 +14,7 @@ Each policy file corresponds to a domain of AWS services:
 |------|----------|
 | `compute.yaml` | EC2, Auto Scaling, ELB |
 | `networking.yaml` | VPC, Route 53, API Gateway, Network Firewall |
-| `data-services.yaml` | RDS, DynamoDB, ElastiCache, Redshift, DMS, Glacier, Glue, MSK |
+| `data-services.yaml` | RDS, Aurora DSQL, DynamoDB, ElastiCache, Redshift, DMS, Glacier, Glue, MSK |
 | `storage-services.yaml` | S3, EFS, Backup, ECR, MemoryDB |
 | `application-services.yaml` | CloudFormation, CloudWatch, CodeBuild, CodeCommit, CodePipeline, EventBridge, Kinesis, Lambda (logs), MQ, SES, SQS, SNS, SSM, Step Functions |
 | `application-security.yaml` | WAF, WAFv2, Inspector |
