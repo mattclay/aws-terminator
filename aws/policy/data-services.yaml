@@ -6,6 +6,8 @@ Statement:
       - dms:CreateEndpoint
       - dms:Describe*
       - dms:List*
+      - dsql:GetCluster
+      - dsql:ListClusters
       - dynamodb:Describe*
       - dynamodb:Get*
       - dynamodb:List*
@@ -33,6 +35,10 @@ Statement:
       - dms:DeleteEndpoint
       - dms:ModifyEndpoint
       - dms:RemoveTagsFromResource
+      # Matches TagResource and UntagResource (IAM action matching is case-insensitive)
+      - dsql:*TagResource
+      - dsql:DeleteCluster
+      - dsql:UpdateCluster
       # Matches TagResource and UntagResource (IAM action matching is case-insensitive)
       - dynamodb:*TagResource
       - dynamodb:CreateTable
@@ -107,6 +113,7 @@ Statement:
     Resource:
       - 'arn:aws:dms:{{ aws_region }}:{{ aws_account_id }}:endpoint:*'
       - 'arn:aws:dms:{{ aws_region }}:{{ aws_account_id }}:subgrp:*'
+      - 'arn:aws:dsql:{{ aws_region }}:{{ aws_account_id }}:cluster/*'
       - 'arn:aws:dynamodb:{{ aws_region }}:{{ aws_account_id }}:table/*'
       - 'arn:aws:elasticache:{{ aws_region }}:{{ aws_account_id }}:cluster:*'
       - 'arn:aws:elasticache:{{ aws_region }}:{{ aws_account_id }}:parametergroup:*'
@@ -127,10 +134,12 @@ Statement:
   - Sid: AllowGlobalRestrictedResourceActionsWhichIncurFees
     Effect: Allow
     Action:
+      - dsql:CreateCluster
       - elasticache:CreateCacheCluster
       - rds:CreateDBCluster
       - redshift:CreateCluster
     Resource:
+      - 'arn:aws:dsql:{{ aws_region }}:{{ aws_account_id }}:cluster/*'
       - 'arn:aws:elasticache:{{ aws_region }}:{{ aws_account_id }}:cluster:*'
       - 'arn:aws:elasticache:{{ aws_region }}:{{ aws_account_id }}:parametergroup:*'
       - 'arn:aws:elasticache:{{ aws_region }}:{{ aws_account_id }}:securitygroup:*'
@@ -147,14 +156,31 @@ Statement:
       - iam:CreateServiceLinkedRole
     Resource:
       - 'arn:aws:iam::{{ aws_account_id }}:role/aws-service-role/autoscaling.amazonaws.com/AWSServiceRoleForAutoScaling_*'
+      - 'arn:aws:iam::{{ aws_account_id }}:role/aws-service-role/dsql.amazonaws.com/AWSServiceRoleForAuroraDsql'
       - 'arn:aws:iam::{{ aws_account_id }}:role/aws-service-role/elasticache.amazonaws.com/AWSServiceRoleForElastiCache'
       - 'arn:aws:iam::{{ aws_account_id }}:role/aws-service-role/kafka.amazonaws.com/AWSServiceRoleForKafka'
     Condition:
       ForAnyValue:StringEquals:
         iam:AWSServiceName:
           - 'autoscaling.amazonaws.com'
+          - 'dsql.amazonaws.com'
           - 'elasticache.amazonaws.com'
           - 'kafka.amazonaws.com'
+
+  # Aurora DSQL requires the caller to be allowed to use the customer-managed key it selects.
+  # Kept here rather than in security-services.yaml, which is close to the policy size limit.
+  - Sid: AllowKmsUseByAuroraDsql
+    Effect: Allow
+    Action:
+      - kms:Decrypt
+      - kms:Encrypt
+      # Matches ReEncryptFrom and ReEncryptTo
+      - kms:ReEncrypt*
+    Resource:
+      - 'arn:aws:kms:{{ aws_region }}:{{ aws_account_id }}:key/*'
+    Condition:
+      StringEquals:
+        kms:ViaService: 'dsql.{{ aws_region }}.amazonaws.com'
 
   - Sid: AllowKafkaActions
     Effect: Allow
