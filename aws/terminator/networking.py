@@ -1,5 +1,6 @@
 import datetime
 import botocore
+import dateutil.tz
 from . import DbTerminator, Terminator, get_tag_dict_from_tag_list
 
 
@@ -72,6 +73,42 @@ class Route53HealthCheck(DbTerminator):
 
     def terminate(self):
         self.client.delete_health_check(HealthCheckId=self.id)
+
+
+class Route53ResolverFirewallRuleGroup(Terminator):
+    @staticmethod
+    def create(credentials):
+        def get_rule_groups(client):
+            summaries = client.get_paginator('list_firewall_rule_groups').paginate().build_full_result()['FirewallRuleGroups']
+            rule_groups = []
+            for summary in summaries:
+                try:
+                    rule_groups.append(client.get_firewall_rule_group(FirewallRuleGroupId=summary['Id'])['FirewallRuleGroup'])
+                except client.exceptions.ResourceNotFoundException:
+                    pass  # deleted between list and get
+            return rule_groups
+
+        return Terminator._create(credentials, Route53ResolverFirewallRuleGroup, 'route53resolver', get_rule_groups)
+
+    @property
+    def id(self):
+        return self.instance['Id']
+
+    @property
+    def name(self):
+        return self.instance['Name']
+
+    @property
+    def created_time(self):
+        return datetime.datetime.strptime(self.instance['CreationTime'].replace('Z', ''), '%Y-%m-%dT%H:%M:%S.%f').replace(
+            tzinfo=dateutil.tz.tzutc(), microsecond=0)
+
+    @property
+    def ignore(self):
+        return self.instance['Status'] in ('DELETING', 'UPDATING')
+
+    def terminate(self):
+        self.client.delete_firewall_rule_group(FirewallRuleGroupId=self.id)
 
 
 class Ec2Eip(DbTerminator):

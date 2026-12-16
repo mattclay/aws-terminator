@@ -22,6 +22,9 @@ Statement:
       - route53:List*
       - route53:UpdateHealthCheck
       - route53:UpdateHostedZoneComment
+      - route53resolver:GetFirewallRuleGroup
+      - route53resolver:ListFirewallRuleGroups
+      - route53resolver:ListTagsForResource
     Resource: "*"
 
   # NAT gateways incur hourly and data processing charges once provisioned.
@@ -176,6 +179,11 @@ Statement:
       - apigateway:PATCH
       - apigateway:POST
       - apigateway:PUT
+      # Matches TagResource and UntagResource (IAM action matching is case-insensitive)
+      - route53resolver:*TagResource
+      - route53resolver:CreateFirewallRuleGroup
+      - route53resolver:DeleteFirewallRuleGroup
     Resource:
       - 'arn:aws:apigateway:{{ aws_region }}::/restapis*'
       - 'arn:aws:apigateway:{{ aws_region }}::/tags/*'
+      - 'arn:aws:route53resolver:{{ aws_region }}:{{ aws_account_id }}:firewall-rule-group/*'
