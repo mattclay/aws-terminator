@@ -139,6 +139,45 @@ class S3AccessPointForObjectLambda(Terminator):
         self.client.delete_access_point_for_object_lambda(AccountId=self._account_id, Name=self.name)
 
 
+class S3VectorBucket(Terminator):
+    @staticmethod
+    def create(credentials):
+        def list_vector_buckets(client):
+            return client.get_paginator('list_vector_buckets').paginate().build_full_result()['vectorBuckets']
+
+        return Terminator._create(credentials, S3VectorBucket, 's3vectors', list_vector_buckets)
+
+    @property
+    def id(self):
+        return self.instance['vectorBucketArn']
+
+    @property
+    def name(self):
+        return self.instance['vectorBucketName']
+
+    @property
+    def created_time(self):
+        return self.instance['creationTime']
+
+    def terminate(self):
+        # A vector bucket can only be deleted once all its indexes are gone.
+        try:
+            indexes = self.client.get_paginator('list_indexes').paginate(vectorBucketName=self.name).build_full_result()['indexes']
+
+            for index in indexes:
+                try:
+                    self.client.delete_index(vectorBucketName=self.name, indexName=index['indexName'])
+                except botocore.exceptions.ClientError as ex:
+                    # an index deleted in the meantime must not stop the cleanup of the others or of the bucket
+                    if ex.response['Error']['Code'] != 'NotFoundException':
+                        raise
+
+            self.client.delete_vector_bucket(vectorBucketName=self.name)
+        except botocore.exceptions.ClientError as ex:
+            if ex.response['Error']['Code'] != 'NotFoundException':
+                raise
+
+
 class BackupPlan(Terminator):
     @staticmethod
     def create(credentials):
