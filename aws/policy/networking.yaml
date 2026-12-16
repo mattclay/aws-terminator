@@ -179,10 +179,10 @@ Statement:
       - apigateway:PATCH
       - apigateway:POST
       - apigateway:PUT
-      - route53resolver:CreateFirewallRuleGroup
-      - route53resolver:DeleteFirewallRuleGroup
       # Matches TagResource and UntagResource (IAM action matching is case-insensitive)
       - route53resolver:*TagResource
+      - route53resolver:CreateFirewallRuleGroup
+      - route53resolver:DeleteFirewallRuleGroup
     Resource:
       - 'arn:aws:apigateway:{{ aws_region }}::/restapis*'
       - 'arn:aws:apigateway:{{ aws_region }}::/tags/*'
