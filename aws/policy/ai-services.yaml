@@ -13,6 +13,7 @@ Statement:
       # The Nova Act info module lists workflow definition summaries and models.
       - nova-act:ListModels
       - nova-act:ListWorkflowDefinitions
+      - nova-act:ListSessions
       # Read-only descriptions are unrestricted for the integration-test account.
       - sagemaker:Describe*
       - sagemaker:List*
@@ -84,6 +85,7 @@ Statement:
       # Workflow-definition create/get/delete operations; ListWorkflowDefinitions is
       # allowed separately because it ends in "Definitions".
       - nova-act:*WorkflowDefinition
+      - nova-act:CreateSession
       - nova-act:DeleteWorkflowRun
       - nova-act:GetWorkflowRun
       - nova-act:ListWorkflowRuns
