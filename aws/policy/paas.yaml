@@ -71,12 +71,17 @@ Statement:
       - cloudfront:*OriginRequestPolicy
       # Matches TagResource and UntagResource (IAM action matching is case-insensitive)
       - cloudfront:*TagResource
+      - cloudfront:CreateFunction
       - cloudfront:CreateInvalidation
       - cloudfront:DeleteCloudFrontOriginAccessIdentity
       - cloudfront:DeleteDistribution
+      - cloudfront:DeleteFunction
       - cloudfront:DeleteStreamingDistribution
+      - cloudfront:DescribeFunction
+      - cloudfront:PublishFunction
       - cloudfront:UpdateCloudFrontOriginAccessIdentity
       - cloudfront:UpdateDistribution
+      - cloudfront:UpdateFunction
       # Matches Create/DeleteFargateProfile; DescribeFargateProfile is covered
       # by eks:Describe*. ListFargateProfiles does not match (ends in "Profiles")
       - eks:*FargateProfile
@@ -122,6 +127,7 @@ Statement:
       # CloudFront is a global service (no region in ARNs)
       - 'arn:aws:cloudfront::{{ aws_account_id }}:cache-policy/*'
       - 'arn:aws:cloudfront::{{ aws_account_id }}:distribution/*'
+      - 'arn:aws:cloudfront::{{ aws_account_id }}:function/*'
       - 'arn:aws:cloudfront::{{ aws_account_id }}:origin-access-identity/*'
       - 'arn:aws:cloudfront::{{ aws_account_id }}:origin-request-policy/*'
       - 'arn:aws:cloudfront::{{ aws_account_id }}:streaming-distribution/*'
