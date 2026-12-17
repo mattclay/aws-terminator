@@ -111,6 +111,7 @@ Statement:
       - ec2:ModifyTransitGatewayVpcAttachment
       - ec2:ModifyVpcAttribute
       - ec2:ModifyVpcEndpoint
+      - ec2:ModifyVpcEndpointServiceConfiguration
       - ec2:ModifyVpcEndpointServicePermissions
       - ec2:RejectTransitGatewayPeeringAttachment
       - ec2:RejectTransitGatewayVpcAttachment
