@@ -27,6 +27,8 @@ Statement:
       - ecs:List*
       - ecs:PutAccountSetting
       - ecs:RegisterTaskDefinition
+      - eks:Describe*
+      - eks:List*
       - lambda:GetEventSourceMapping
       - lambda:List*
     Resource:
@@ -77,15 +79,14 @@ Statement:
       - cloudfront:DeleteStreamingDistribution
       - cloudfront:UpdateCloudFrontOriginAccessIdentity
       - cloudfront:UpdateDistribution
-      # Matches Create/DeleteFargateProfile; DescribeFargateProfile is covered
-      # by eks:Describe*. ListFargateProfiles does not match (ends in "Profiles")
+      # Matches Create/DeleteFargateProfile; DescribeFargateProfile and
+      # ListFargateProfiles are granted in the unrestricted statement
       - eks:*FargateProfile
       # Matches TagResource and UntagResource (IAM action matching is case-insensitive)
       - eks:*TagResource
       - eks:DeleteCluster
       - eks:DeleteNodegroup
-      - eks:Describe*
-      - eks:List*
+      - eks:UpdateClusterVersion
       - eks:UpdateNodegroupVersion
       # Matches Create/Delete/UpdateApplication; DescribeApplications does not match
       # (ends in "Applications"). *ApplicationVersion actions end in "Version"
