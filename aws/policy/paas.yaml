@@ -39,8 +39,10 @@ Statement:
     Action:
       - ecs:*CapacityProvider*
       - ecs:CreateService
+      - ecs:DeleteAttributes
       - ecs:DeleteCluster
       - ecs:DeleteService
+      - ecs:PutAttributes
       - ecs:RunTask
       - ecs:StartTask
       - ecs:StopTask
