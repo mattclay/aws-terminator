@@ -361,7 +361,7 @@ class EksCluster(Terminator):
 
     @property
     def age_limit(self):
-        return datetime.timedelta(minutes=30)
+        return datetime.timedelta(minutes=90)
 
     def terminate(self):
         try:
